@@ -1,0 +1,16 @@
+node_modules
+dist
+dist-ssr
+*.local
+.DS_Store
+.vite
+
+# ビルド生成物（tsc -b が出力）
+*.tsbuildinfo
+vite.config.d.ts
+
+# エディタ／ツールのローカル設定
+.claude/
+
+# 教材の参考資料（公開しない）
+*.pdf
