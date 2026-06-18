@@ -180,8 +180,8 @@ body {
   gap: 8px;
 }
 
-/* 写真選択パネル */
-.photo-panel {
+/* 札を選ぶパネル */
+.select-panel {
   margin: 16px 0;
   padding: 16px;
   border: 3px solid var(--accent);
@@ -189,76 +189,34 @@ body {
   background: var(--bg-soft);
 }
 
-.photo-head {
+.select-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
 
-.photo-head h2 {
+.select-head h2 {
   margin: 0;
   font-size: 1.3rem;
   color: var(--accent-dark);
 }
 
-.photo-desc {
+.select-desc {
   margin: 8px 0 12px;
   font-size: 0.95rem;
 }
 
-.photo-actions {
-  margin-bottom: 12px;
-}
-
-.ocr-progress {
-  margin: 8px 0;
-}
-
-.ocr-progress p {
-  margin: 0 0 6px;
-  font-weight: 700;
-}
-
-.bar {
-  height: 14px;
-  border-radius: 999px;
-  background: #eee;
-  overflow: hidden;
-}
-
-.bar-fill {
-  height: 100%;
-  background: var(--accent);
-  transition: width 0.2s;
-}
-
-.ocr-result {
-  margin: 8px 0;
-  font-weight: 800;
-  color: var(--accent-dark);
-}
-
-.ocr-error {
-  margin: 8px 0;
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: #fff3e6;
-  color: var(--accent-dark);
-  font-weight: 700;
-}
-
-.photo-preview {
-  display: block;
-  width: 100%;
-  max-width: 360px;
-  margin: 8px 0 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
+/* 一括選択ボタン */
+.quick-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
 }
 
 .grid-count {
-  margin: 12px 0 8px;
+  margin: 10px 0;
   font-size: 1.1rem;
   font-weight: 700;
 }
@@ -274,24 +232,71 @@ body {
   color: #888;
 }
 
-/* 確認・修正グリッド（全60枚） */
-.select-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
-  gap: 8px;
+/* 経絡ブロック（経絡名 + 五兪穴5枚） */
+.meridian-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   margin-bottom: 16px;
+}
+
+.meridian-block {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+}
+
+/* 経絡名（タップで5穴まとめて選択／解除） */
+.meridian-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: #f3ece0;
+  color: var(--ink);
+  font-size: 1.05rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.meridian-head.partial {
+  background: #ffe6cc;
+}
+
+.meridian-head.full {
+  background: var(--accent);
+  color: #fff;
+}
+
+.m-count {
+  font-size: 0.9rem;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+/* 五兪穴5枚を横並び */
+.meridian-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  padding: 8px;
 }
 
 .select-cell {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  padding: 10px 4px;
+  gap: 1px;
+  padding: 8px 2px;
   border: 2px solid var(--line);
-  border-radius: 10px;
+  border-radius: 8px;
   background: #fff;
   cursor: pointer;
+  min-width: 0;
 }
 
 .select-cell.on {
@@ -300,17 +305,27 @@ body {
   color: #fff;
 }
 
+.cell-pos {
+  font-size: 0.7rem;
+  font-weight: 700;
+  opacity: 0.7;
+}
+
 .cell-answer {
-  font-size: 1.15rem;
+  font-size: clamp(0.95rem, 3.4vw, 1.2rem);
   font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .cell-kana {
-  font-size: 0.72rem;
+  font-size: 0.66rem;
   opacity: 0.85;
+  text-align: center;
 }
 
-.photo-foot {
+.select-foot {
   display: flex;
   justify-content: center;
 }

@@ -3,7 +3,7 @@ import type { Card } from "./types";
 import { cards, meridianList } from "./data/cards";
 import { shuffle } from "./utils/shuffle";
 import { useSpeech, type SpeechSettings } from "./hooks/useSpeech";
-import PhotoSelect from "./components/PhotoSelect";
+import CardSelect from "./components/CardSelect";
 
 // localStorage のキー
 const SETTINGS_KEY = "yoketsu-karuta:settings";
@@ -89,8 +89,8 @@ export default function App() {
   const initialManual = loadManual();
   const [manualMode, setManualMode] = useState(initialManual.mode);
   const [manualIds, setManualIds] = useState<number[]>(initialManual.ids);
-  // 写真選択パネルの表示
-  const [showPhoto, setShowPhoto] = useState(false);
+  // 札選択パネルの表示
+  const [showSelect, setShowSelect] = useState(false);
 
   // 山札・現在位置・進行状態
   const [deck, setDeck] = useState<Card[]>([]);
@@ -249,11 +249,11 @@ export default function App() {
     cancel();
   };
 
-  // 写真選択パネルで確定された札を選抜セットとして適用
+  // 選択パネルで確定された札を選抜セットとして適用
   const handleApplyManual = (ids: number[]) => {
     setManualIds(ids);
     setManualMode(true);
-    setShowPhoto(false);
+    setShowSelect(false);
   };
 
   // 選抜セットを解除して全60枚（と絞り込み）に戻す
@@ -371,17 +371,17 @@ export default function App() {
         </span>
       </section>
 
-      {/* 写真で札を選ぶ（試合で使う30枚を撮影→認識→確認） */}
+      {/* 使う札を選ぶ（試合で使う30枚などを手動で選抜） */}
       <section className="mode-controls photo-controls">
         {manualMode ? (
           <>
             <span className="checkbox mode-toggle">
-              📷 選抜セットで出題中（{manualIds.length}枚）
+              選抜セットで出題中（{manualIds.length}枚）
             </span>
             <span className="mode-buttons">
               <button
                 className="btn small"
-                onClick={() => setShowPhoto(true)}
+                onClick={() => setShowSelect(true)}
               >
                 選び直す
               </button>
@@ -394,23 +394,23 @@ export default function App() {
           <>
             <button
               className="btn small"
-              onClick={() => setShowPhoto(true)}
+              onClick={() => setShowSelect(true)}
             >
-              📷 写真で30枚を選ぶ
+              使う札を選ぶ
             </button>
             <span className="mode-note">
-              使う札を並べて撮影すると、その札だけで読み上げます
+              試合で使う札を選ぶと、その札だけで読み上げます
             </span>
           </>
         )}
       </section>
 
-      {showPhoto && (
-        <PhotoSelect
+      {showSelect && (
+        <CardSelect
           cards={cards}
           initialSelected={manualMode ? manualIds : []}
           onApply={handleApplyManual}
-          onCancel={() => setShowPhoto(false)}
+          onCancel={() => setShowSelect(false)}
         />
       )}
 
