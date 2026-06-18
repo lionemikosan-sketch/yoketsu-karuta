@@ -3,10 +3,12 @@ import type { Card } from "./types";
 import { cards, meridianList } from "./data/cards";
 import { shuffle } from "./utils/shuffle";
 import { useSpeech, type SpeechSettings } from "./hooks/useSpeech";
+import PhotoSelect from "./components/PhotoSelect";
 
 // localStorage のキー
 const SETTINGS_KEY = "yoketsu-karuta:settings";
 const WRONG_KEY = "yoketsu-karuta:wrong";
+const MANUAL_KEY = "yoketsu-karuta:manual";
 
 // 絞り込みの値（経絡名はそのまま値として使う）
 type FilterValue = "all" | "陰経" | "陽経" | "手" | "足" | string;
@@ -55,6 +57,21 @@ function loadWrong(): number[] {
   }
 }
 
+// localStorage から選抜セット（写真などで選んだ札）を読み込む
+function loadManual(): { mode: boolean; ids: number[] } {
+  try {
+    const raw = localStorage.getItem(MANUAL_KEY);
+    if (!raw) return { mode: false, ids: [] };
+    const parsed = JSON.parse(raw);
+    return {
+      mode: Boolean(parsed.mode),
+      ids: Array.isArray(parsed.ids) ? parsed.ids : [],
+    };
+  } catch {
+    return { mode: false, ids: [] };
+  }
+}
+
 export default function App() {
   const { supported, voices, speakSequence, cancel } = useSpeech();
 
@@ -68,6 +85,12 @@ export default function App() {
   const [wrongOnly, setWrongOnly] = useState(false);
   // ランダム30穴選抜モード
   const [pick30, setPick30] = useState(false);
+  // 選抜セット（写真で選んだ札だけで出題するモード）
+  const initialManual = loadManual();
+  const [manualMode, setManualMode] = useState(initialManual.mode);
+  const [manualIds, setManualIds] = useState<number[]>(initialManual.ids);
+  // 写真選択パネルの表示
+  const [showPhoto, setShowPhoto] = useState(false);
 
   // 山札・現在位置・進行状態
   const [deck, setDeck] = useState<Card[]>([]);
@@ -77,8 +100,12 @@ export default function App() {
   const [showAnswer, setShowAnswer] = useState(false);
   const [history, setHistory] = useState<Card[]>([]);
 
-  // 出題対象のカードプール（絞り込み + 間違えた札モード）
+  // 出題対象のカードプール
   const pool = useMemo<Card[]>(() => {
+    // 選抜セット（写真で選んだ札）モードが最優先。選んだ札だけで出題する
+    if (manualMode) {
+      return cards.filter((c) => manualIds.includes(c.id));
+    }
     const base = wrongOnly
       ? cards.filter((c) => wrongIds.includes(c.id))
       : cards;
@@ -97,13 +124,14 @@ export default function App() {
         // 経絡名での絞り込み
         return base.filter((c) => c.meridian === filter);
     }
-  }, [filter, wrongOnly, wrongIds]);
+  }, [manualMode, manualIds, filter, wrongOnly, wrongIds]);
 
   // プールから山札を作る（30穴選抜モードなら先頭30枚に絞る）
+  // 選抜セットモード中は選んだ枚数そのままで出題する
   const buildDeck = useCallback(() => {
     const shuffled = shuffle(pool);
-    return pick30 ? shuffled.slice(0, PICK_COUNT) : shuffled;
-  }, [pool, pick30]);
+    return pick30 && !manualMode ? shuffled.slice(0, PICK_COUNT) : shuffled;
+  }, [pool, pick30, manualMode]);
 
   // プールやモードが変わったら山札を作り直してリセットする
   useEffect(() => {
@@ -136,6 +164,14 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem(WRONG_KEY, JSON.stringify(wrongIds));
   }, [wrongIds]);
+
+  // 選抜セットを localStorage に保存
+  useEffect(() => {
+    localStorage.setItem(
+      MANUAL_KEY,
+      JSON.stringify({ mode: manualMode, ids: manualIds }),
+    );
+  }, [manualMode, manualIds]);
 
   // 現在の札
   const currentCard =
@@ -211,6 +247,18 @@ export default function App() {
     setShowAnswer(false);
     setHistory([]);
     cancel();
+  };
+
+  // 写真選択パネルで確定された札を選抜セットとして適用
+  const handleApplyManual = (ids: number[]) => {
+    setManualIds(ids);
+    setManualMode(true);
+    setShowPhoto(false);
+  };
+
+  // 選抜セットを解除して全60枚（と絞り込み）に戻す
+  const handleClearManual = () => {
+    setManualMode(false);
   };
 
   // 間違えた札に追加
@@ -309,16 +357,62 @@ export default function App() {
           <input
             type="checkbox"
             checked={pick30}
+            disabled={manualMode}
             onChange={(e) => setPick30(e.target.checked)}
           />
           ランダム{PICK_COUNT}穴選抜モード
         </label>
         <span className="mode-note">
-          {pick30
-            ? `対象から${PICK_COUNT}穴をランダムに選んで出題中`
-            : "ONにすると30穴だけを抜き出して練習できます"}
+          {manualMode
+            ? "選抜セット中はランダム選抜は使えません"
+            : pick30
+              ? `対象から${PICK_COUNT}穴をランダムに選んで出題中`
+              : "ONにすると30穴だけを抜き出して練習できます"}
         </span>
       </section>
+
+      {/* 写真で札を選ぶ（試合で使う30枚を撮影→認識→確認） */}
+      <section className="mode-controls photo-controls">
+        {manualMode ? (
+          <>
+            <span className="checkbox mode-toggle">
+              📷 選抜セットで出題中（{manualIds.length}枚）
+            </span>
+            <span className="mode-buttons">
+              <button
+                className="btn small"
+                onClick={() => setShowPhoto(true)}
+              >
+                選び直す
+              </button>
+              <button className="btn small" onClick={handleClearManual}>
+                解除（全60枚に戻す）
+              </button>
+            </span>
+          </>
+        ) : (
+          <>
+            <button
+              className="btn small"
+              onClick={() => setShowPhoto(true)}
+            >
+              📷 写真で30枚を選ぶ
+            </button>
+            <span className="mode-note">
+              使う札を並べて撮影すると、その札だけで読み上げます
+            </span>
+          </>
+        )}
+      </section>
+
+      {showPhoto && (
+        <PhotoSelect
+          cards={cards}
+          initialSelected={manualMode ? manualIds : []}
+          onApply={handleApplyManual}
+          onCancel={() => setShowPhoto(false)}
+        />
+      )}
 
       {/* 間違えた札 */}
       <section className="wrong-controls">

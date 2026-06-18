@@ -174,6 +174,147 @@ body {
   color: #555;
 }
 
+.mode-buttons {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* 写真選択パネル */
+.photo-panel {
+  margin: 16px 0;
+  padding: 16px;
+  border: 3px solid var(--accent);
+  border-radius: 12px;
+  background: var(--bg-soft);
+}
+
+.photo-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.photo-head h2 {
+  margin: 0;
+  font-size: 1.3rem;
+  color: var(--accent-dark);
+}
+
+.photo-desc {
+  margin: 8px 0 12px;
+  font-size: 0.95rem;
+}
+
+.photo-actions {
+  margin-bottom: 12px;
+}
+
+.ocr-progress {
+  margin: 8px 0;
+}
+
+.ocr-progress p {
+  margin: 0 0 6px;
+  font-weight: 700;
+}
+
+.bar {
+  height: 14px;
+  border-radius: 999px;
+  background: #eee;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.2s;
+}
+
+.ocr-result {
+  margin: 8px 0;
+  font-weight: 800;
+  color: var(--accent-dark);
+}
+
+.ocr-error {
+  margin: 8px 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #fff3e6;
+  color: var(--accent-dark);
+  font-weight: 700;
+}
+
+.photo-preview {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  margin: 8px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.grid-count {
+  margin: 12px 0 8px;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.grid-count strong {
+  color: var(--accent);
+  font-size: 1.3em;
+}
+
+.count-note {
+  margin-left: 8px;
+  font-size: 0.85rem;
+  color: #888;
+}
+
+/* 確認・修正グリッド（全60枚） */
+.select-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.select-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 4px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.select-cell.on {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.cell-answer {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.cell-kana {
+  font-size: 0.72rem;
+  opacity: 0.85;
+}
+
+.photo-foot {
+  display: flex;
+  justify-content: center;
+}
+
 /* 間違えた札 */
 .wrong-controls {
   display: flex;
